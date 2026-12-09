@@ -83,5 +83,11 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     if (creature) creature.isFavorite = !creature.isFavorite
   }
 
-  return { creatures, toggleFavorite }
+  // Bannit une créature : elle quitte le bestiaire, et donc aussi les favoris
+  // puisque l'information « favori » est portée par la créature elle-même.
+  function remove(id) {
+    creatures.value = creatures.value.filter((creature) => creature.id !== id)
+  }
+
+  return { creatures, toggleFavorite, remove }
 })
