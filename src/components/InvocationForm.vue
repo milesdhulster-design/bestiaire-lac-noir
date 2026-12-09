@@ -1,5 +1,5 @@
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref, computed } from 'vue'
 import { CREATURE_TYPES } from '@/stores/bestiary'
 
 // Saisie locale : rien n'entre dans la mémoire commune
@@ -13,8 +13,44 @@ const form = reactive({
   legend: '',
 })
 
+// Passe à true au premier clic sur « Invoquer » : les erreurs s'affichent à partir de là
+const submitted = ref(false)
+
+// Vrai si la valeur est un nombre entier compris entre min et max
+const isIntegerBetween = (value, min, max) =>
+  Number.isInteger(value) && value >= min && value <= max
+
+// Règles du README : chaque champ invalide reçoit un message d'erreur
+const errors = computed(() => {
+  const result = {}
+  if (form.name.length < 2 || form.name.length > 30) {
+    result.name = 'Le nom est obligatoire (2 à 30 caractères).'
+  }
+  if (!CREATURE_TYPES.includes(form.type)) {
+    result.type = 'Choisis un type dans la liste.'
+  }
+  if (!isIntegerBetween(form.hp, 1, 200)) {
+    result.hp = 'Un nombre entier entre 1 et 200.'
+  }
+  if (!isIntegerBetween(form.attack, 0, 50)) {
+    result.attack = 'Un nombre entier entre 0 et 50.'
+  }
+  if (!isIntegerBetween(form.defense, 0, 50)) {
+    result.defense = 'Un nombre entier entre 0 et 50.'
+  }
+  if (form.legend.length > 80) {
+    result.legend = '80 caractères maximum.'
+  }
+  return result
+})
+
+const isValid = computed(() => Object.keys(errors.value).length === 0)
+
 function submit() {
-  // Branché aux commits suivants (validation, puis ajout au store)
+  submitted.value = true
+  // Formulaire invalide : on s'arrête là, rien n'est créé
+  if (!isValid.value) return
+  // L'ajout au store arrive au commit suivant
 }
 </script>
 
@@ -39,6 +75,7 @@ function submit() {
         placeholder="Ex. : L'Ombre du ponton"
         class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
       />
+      <p v-if="submitted && errors.name" class="mt-1 text-base text-sang">⚠ {{ errors.name }}</p>
     </div>
 
     <div>
@@ -50,6 +87,7 @@ function submit() {
       >
         <option v-for="type in CREATURE_TYPES" :key="type">{{ type }}</option>
       </select>
+      <p v-if="submitted && errors.type" class="mt-1 text-base text-sang">⚠ {{ errors.type }}</p>
     </div>
 
     <div class="grid grid-cols-3 gap-4">
@@ -61,6 +99,7 @@ function submit() {
           type="number"
           class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
         />
+        <p v-if="submitted && errors.hp" class="mt-1 text-base text-sang">⚠ {{ errors.hp }}</p>
       </div>
       <div>
         <label for="attack" class="block font-display text-xl tracking-widest">♠ Attaque</label>
@@ -70,6 +109,9 @@ function submit() {
           type="number"
           class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
         />
+        <p v-if="submitted && errors.attack" class="mt-1 text-base text-sang">
+          ⚠ {{ errors.attack }}
+        </p>
       </div>
       <div>
         <label for="defense" class="block font-display text-xl tracking-widest">♦ Défense</label>
@@ -79,6 +121,9 @@ function submit() {
           type="number"
           class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
         />
+        <p v-if="submitted && errors.defense" class="mt-1 text-base text-sang">
+          ⚠ {{ errors.defense }}
+        </p>
       </div>
     </div>
 
@@ -93,6 +138,9 @@ function submit() {
         placeholder="Une phrase qui fait frissonner…"
         class="w-full border-2 border-encre/40 bg-transparent px-2 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
       ></textarea>
+      <p v-if="submitted && errors.legend" class="mt-1 text-base text-sang">
+        ⚠ {{ errors.legend }}
+      </p>
     </div>
 
     <div class="flex flex-wrap items-center gap-5">
