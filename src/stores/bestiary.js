@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 // Types autorisés : utilisés par le formulaire (et plus tard par le filtre)
 export const CREATURE_TYPES = ['Lac', 'Marais', 'Spectre', 'Bête', 'Savant']
@@ -69,16 +69,50 @@ const INITIAL_CREATURES = [
   },
 ]
 
+// Clé de sauvegarde dans le navigateur. Le « v1 » est une version :
+// si la forme des données change un jour, on passe à « v2 » et les anciennes
+// données (clé « v1 ») sont simplement ignorées.
+const STORAGE_KEY = 'bestiaire-v1'
+
+// Relit la sauvegarde. Renvoie null si elle est absente, illisible ou
+// d'une forme inattendue : le store repart alors des valeurs de départ.
+function loadSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (Array.isArray(saved?.creatures) && Number.isInteger(saved?.nextId)) {
+      return saved
+    }
+  } catch {
+    // JSON invalide : on ignore la sauvegarde
+  }
+  return null
+}
+
 // Store « setup » : ref = state, computed = getters, fonctions = actions
 // (même syntaxe que la Composition API dans les composants).
 export const useBestiaryStore = defineStore('bestiary', () => {
   // ---- State ----
-  // structuredClone : on travaille sur une copie, la constante de départ
-  // reste intacte (utile plus tard pour revenir aux valeurs initiales).
-  const creatures = ref(structuredClone(INITIAL_CREATURES))
+  // Au démarrage : on reprend la sauvegarde si elle est valide,
+  // sinon on part d'une copie des six créatures de départ.
+  const saved = loadSaved()
+  const creatures = ref(saved ? saved.creatures : structuredClone(INITIAL_CREATURES))
+
   // Prochain identifiant libre : ne fait qu'augmenter, même après un bannissement,
   // donc un identifiant n'est jamais réutilisé.
-  const nextId = ref(INITIAL_CREATURES.length + 1)
+  const nextId = ref(saved ? saved.nextId : INITIAL_CREATURES.length + 1)
+
+  // Sauvegarde automatique à chaque changement. « deep » : on réagit aussi
+  // quand une propriété d'une créature change (ex. isFavorite).
+  watch(
+    [creatures, nextId],
+    () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ creatures: creatures.value, nextId: nextId.value }),
+      )
+    },
+    { deep: true },
+  )
 
   // ---- Getters (valeurs déduites, jamais stockées) ----
   const favorites = computed(() => creatures.value.filter((creature) => creature.isFavorite))
