@@ -1,8 +1,7 @@
 <script setup>
 import { reactive, ref, computed } from 'vue'
-import { CREATURE_TYPES } from '@/stores/bestiary'
 import { useRouter } from 'vue-router'
-import { useBestiaryStore } from '@/stores/bestiary'
+import { CREATURE_TYPES, useBestiaryStore } from '@/stores/bestiary'
 
 // Saisie locale : rien n'entre dans la mémoire commune
 // tant que le formulaire n'est pas valide.
@@ -13,9 +12,10 @@ const form = reactive({
   attack: null,
   defense: null,
   legend: '',
+})
+
 const bestiary = useBestiaryStore()
 const router = useRouter()
-})
 
 // Passe à true au premier clic sur « Invoquer » : les erreurs s'affichent à partir de là
 const submitted = ref(false)
