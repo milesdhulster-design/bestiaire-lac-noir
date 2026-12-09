@@ -76,6 +76,9 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   // structuredClone : on travaille sur une copie, la constante de départ
   // reste intacte (utile plus tard pour revenir aux valeurs initiales).
   const creatures = ref(structuredClone(INITIAL_CREATURES))
+  // Prochain identifiant libre : ne fait qu'augmenter, même après un bannissement,
+  // donc un identifiant n'est jamais réutilisé.
+  const nextId = ref(INITIAL_CREATURES.length + 1)
 
   // ---- Getters (valeurs déduites, jamais stockées) ----
   const favorites = computed(() => creatures.value.filter((creature) => creature.isFavorite))
@@ -108,8 +111,15 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     creatures.value = creatures.value.filter((creature) => creature.id !== id)
   }
 
+  // Invoque une nouvelle créature (données déjà validées par le formulaire)
+  function add(creature) {
+    creatures.value.push({ ...creature, id: nextId.value, isFavorite: false })
+    nextId.value++
+  }
+
   return {
     creatures,
+    nextId,
     favorites,
     favoritesCount,
     totalHp,
@@ -117,5 +127,6 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     averageAttack,
     toggleFavorite,
     remove,
+    add,
   }
 })
