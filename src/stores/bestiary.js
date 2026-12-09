@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 // Les six créatures du README, état de départ du bestiaire.
 // Aucune n'est en favori au premier lancement.
@@ -74,6 +74,22 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   // reste intacte (utile plus tard pour revenir aux valeurs initiales).
   const creatures = ref(structuredClone(INITIAL_CREATURES))
 
+  // ---- Getters (valeurs déduites, jamais stockées) ----
+  const favorites = computed(() => creatures.value.filter((creature) => creature.isFavorite))
+
+  const favoritesCount = computed(() => favorites.value.length)
+
+  const totalHp = computed(() => favorites.value.reduce((sum, creature) => sum + creature.hp, 0))
+
+  const totalAttack = computed(() =>
+    favorites.value.reduce((sum, creature) => sum + creature.attack, 0),
+  )
+
+  // 0 quand il n'y a aucun favori : évite la division par zéro (NaN)
+  const averageAttack = computed(() =>
+    favoritesCount.value ? totalAttack.value / favoritesCount.value : 0,
+  )
+
   // ---- Actions ----
   const findById = (id) => creatures.value.find((creature) => creature.id === id)
 
@@ -89,5 +105,14 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     creatures.value = creatures.value.filter((creature) => creature.id !== id)
   }
 
-  return { creatures, toggleFavorite, remove }
+  return {
+    creatures,
+    favorites,
+    favoritesCount,
+    totalHp,
+    totalAttack,
+    averageAttack,
+    toggleFavorite,
+    remove,
+  }
 })
