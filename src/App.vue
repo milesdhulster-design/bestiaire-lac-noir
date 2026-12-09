@@ -1,47 +1,26 @@
-<script setup>
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
-</script>
-
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
-
-    <div class="wrapper">
-      <HelloWorld msg="Le Bestiaire du Lac Noir" />
+  <!-- En-tête commun à tous les écrans -->
+  <header class="border-b-4 border-double border-papier/50 bg-abysse/70">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5">
+      <div>
+        <span class="block font-display text-sm tracking-[0.4em] text-algue">
+          UNE SÉANCE DE MINUIT
+        </span>
+        <span class="poster-title block font-title text-4xl text-ocre sm:text-5xl">
+          Le Bestiaire du Lac Noir
+        </span>
+      </div>
     </div>
   </header>
 
-  <main>
-    <TheWelcome />
-  </main>
+  <!-- Zone des écrans (accueillera la vue du routeur au commit 5) -->
+  <main class="mx-auto max-w-6xl px-4 py-10"></main>
+
+  <!-- Pied de page commun -->
+  <footer class="mt-20 border-t-4 border-double border-papier/50 bg-abysse/70 py-8 text-center">
+    <p class="font-title text-3xl text-ocre">— Fin ? —</p>
+    <p class="mt-2 font-display text-lg tracking-widest text-papier/60">
+      EAFC Charlemagne · Défi Framework côté client
+    </p>
+  </footer>
 </template>
-
-<style scoped>
-header {
-  line-height: 1.5;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-}
-</style>
