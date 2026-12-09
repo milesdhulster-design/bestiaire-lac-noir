@@ -74,5 +74,14 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   // reste intacte (utile plus tard pour revenir aux valeurs initiales).
   const creatures = ref(structuredClone(INITIAL_CREATURES))
 
-  return { creatures }
+  // ---- Actions ----
+  const findById = (id) => creatures.value.find((creature) => creature.id === id)
+
+  // Ajoute ou retire une créature des favoris
+  function toggleFavorite(id) {
+    const creature = findById(id)
+    if (creature) creature.isFavorite = !creature.isFavorite
+  }
+
+  return { creatures, toggleFavorite }
 })

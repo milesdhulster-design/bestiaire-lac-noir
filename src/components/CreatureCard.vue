@@ -1,11 +1,13 @@
 <script setup>
 import { computed } from 'vue'
+import { useBestiaryStore } from '@/stores/bestiary'
 
-// La carte ne reçoit qu'une chose : la créature à afficher.
-// Elle ne modifie jamais cette prop (lecture seule).
 const props = defineProps({
   creature: { type: Object, required: true },
 })
+
+// Les gestes passent directement par la mémoire commune (aucun emit vers le parent)
+const bestiary = useBestiaryStore()
 
 // Numéro affiché sur deux chiffres : 1 → « 01 »
 const number = computed(() => String(props.creature.id).padStart(2, '0'))
@@ -53,6 +55,7 @@ const number = computed(() => String(props.creature.id).padStart(2, '0'))
         v-if="creature.isFavorite"
         type="button"
         class="flex-1 border-2 border-sang bg-sang px-2 py-2 font-display text-lg tracking-widest text-papier"
+        @click="bestiary.toggleFavorite(creature.id)"
       >
         ♥ En favori
       </button>
@@ -60,6 +63,7 @@ const number = computed(() => String(props.creature.id).padStart(2, '0'))
         v-else
         type="button"
         class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest text-sang hover:bg-sang hover:text-papier"
+        @click="bestiary.toggleFavorite(creature.id)"
       >
         ♡ Ajouter aux favoris
       </button>
