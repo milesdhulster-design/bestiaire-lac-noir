@@ -13,8 +13,10 @@
     </div>
   </header>
 
-  <!-- Zone des écrans (accueillera la vue du routeur au commit 5) -->
-  <main class="mx-auto max-w-6xl px-4 py-10"></main>
+  <!-- Zone où le routeur affiche la vue correspondant à l'adresse -->
+  <main class="mx-auto max-w-6xl px-4 py-10">
+    <RouterView />
+  </main>
 
   <!-- Pied de page commun -->
   <footer class="mt-20 border-t-4 border-double border-papier/50 bg-abysse/70 py-8 text-center">
