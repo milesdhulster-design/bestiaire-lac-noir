@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
+// Types autorisés : utilisés par le formulaire (et plus tard par le filtre)
+export const CREATURE_TYPES = ['Lac', 'Marais', 'Spectre', 'Bête', 'Savant']
+
 // Les six créatures du README, état de départ du bestiaire.
 // Aucune n'est en favori au premier lancement.
 const INITIAL_CREATURES = [
