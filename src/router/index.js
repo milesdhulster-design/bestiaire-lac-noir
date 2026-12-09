@@ -12,6 +12,11 @@ const router = createRouter({
       // pour cette vue, téléchargé seulement quand on visite la route.
       component: () => import('@/views/BestiaryView.vue'),
     },
+    {
+      path: '/invoquer',
+      name: 'invocation',
+      component: () => import('@/views/InvocationView.vue'),
+    },
   ],
 })
 
