@@ -11,6 +11,15 @@ const bestiary = useBestiaryStore()
 
 // Numéro affiché sur deux chiffres : 1 → « 01 »
 const number = computed(() => String(props.creature.id).padStart(2, '0'))
+
+// Demande confirmation avant de bannir : l'action est définitive.
+// La question à l'utilisateur relève de l'interface, donc du composant ;
+// le store, lui, se contente de supprimer.
+function confirmRemove() {
+  if (window.confirm(`Bannir « ${props.creature.name} » du bestiaire ?`)) {
+    bestiary.remove(props.creature.id)
+  }
+}
 </script>
 
 <template>
@@ -72,7 +81,7 @@ const number = computed(() => String(props.creature.id).padStart(2, '0'))
         type="button"
         :aria-label="`Bannir ${creature.name}`"
         class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
-        @click="bestiary.remove(creature.id)"
+        @click="confirmRemove"
       >
         ✕ Bannir
       </button>
