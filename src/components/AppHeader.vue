@@ -1,8 +1,12 @@
 <script setup>
 import { useRoute } from 'vue-router'
+import { useBestiaryStore } from '@/stores/bestiary'
 
 // Route courante : sert à mettre en évidence le lien de l'écran affiché
 const route = useRoute()
+
+// L'en-tête lit le nombre de favoris dans la mémoire commune
+const bestiary = useBestiaryStore()
 
 const links = [
   { name: 'bestiary', label: 'Bestiaire' },
@@ -37,6 +41,10 @@ const links = [
           "
         >
           {{ link.label }}
+          <!-- Compteur de favoris, uniquement sur le lien du bestiaire -->
+          <span v-if="link.name === 'bestiary'" :aria-label="`${bestiary.favoritesCount} favoris`">
+            ♥ {{ bestiary.favoritesCount }}
+          </span>
         </RouterLink>
       </nav>
     </div>
