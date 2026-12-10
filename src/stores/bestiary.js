@@ -4,6 +4,16 @@ import { ref, computed, watch } from 'vue'
 // Types autorisés : utilisés par le formulaire et par le filtre
 export const CREATURE_TYPES = ['Lac', 'Marais', 'Spectre', 'Bête', 'Savant']
 
+// Tris proposés dans la barre d'outils : un libellé et une fonction de comparaison
+// (null = ordre d'arrivée dans le bestiaire, sans tri).
+export const SORT_OPTIONS = {
+  default: { label: "Ordre d'arrivée", compare: null },
+  attack: { label: 'Attaque ↓', compare: (a, b) => b.attack - a.attack },
+  hp: { label: 'PV ↓', compare: (a, b) => b.hp - a.hp },
+  defense: { label: 'Défense ↓', compare: (a, b) => b.defense - a.defense },
+  name: { label: 'Nom A → Z', compare: (a, b) => a.name.localeCompare(b.name, 'fr') },
+}
+
 // Les six créatures du README, état de départ du bestiaire.
 // Aucune n'est en favori au premier lancement.
 const INITIAL_CREATURES = [
@@ -114,17 +124,24 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     { deep: true },
   )
 
-  // Filtre d'affichage choisi dans la barre d'outils ('all' = tous les types).
-  // Préférence d'affichage : volontairement non sauvegardée.
+  // Filtre et tri choisis dans la barre d'outils ('all' = tous les types).
+  // Préférences d'affichage : volontairement non sauvegardées.
   const typeFilter = ref('all')
+  const sortBy = ref('default')
 
   // ---- Getters (valeurs déduites, jamais stockées) ----
-  // Créatures à afficher dans la liste, selon le filtre choisi
-  const visibleCreatures = computed(() =>
-    typeFilter.value === 'all'
-      ? creatures.value
-      : creatures.value.filter((creature) => creature.type === typeFilter.value),
-  )
+  // Créatures à afficher dans la liste : d'abord filtrées, puis triées
+  const visibleCreatures = computed(() => {
+    const filtered =
+      typeFilter.value === 'all'
+        ? creatures.value
+        : creatures.value.filter((creature) => creature.type === typeFilter.value)
+
+    const compare = SORT_OPTIONS[sortBy.value]?.compare
+    // [...filtered] : sort() modifie le tableau sur place, on trie donc une copie
+    // pour ne jamais changer l'ordre réel du bestiaire dans le state.
+    return compare ? [...filtered].sort(compare) : filtered
+  })
 
   const favorites = computed(() => creatures.value.filter((creature) => creature.isFavorite))
 
@@ -166,6 +183,7 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     creatures,
     nextId,
     typeFilter,
+    sortBy,
     visibleCreatures,
     favorites,
     favoritesCount,
