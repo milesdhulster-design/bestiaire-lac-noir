@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 
-// Types autorisés : utilisés par le formulaire (et plus tard par le filtre)
+// Types autorisés : utilisés par le formulaire et par le filtre
 export const CREATURE_TYPES = ['Lac', 'Marais', 'Spectre', 'Bête', 'Savant']
 
 // Les six créatures du README, état de départ du bestiaire.
@@ -114,7 +114,18 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     { deep: true },
   )
 
+  // Filtre d'affichage choisi dans la barre d'outils ('all' = tous les types).
+  // Préférence d'affichage : volontairement non sauvegardée.
+  const typeFilter = ref('all')
+
   // ---- Getters (valeurs déduites, jamais stockées) ----
+  // Créatures à afficher dans la liste, selon le filtre choisi
+  const visibleCreatures = computed(() =>
+    typeFilter.value === 'all'
+      ? creatures.value
+      : creatures.value.filter((creature) => creature.type === typeFilter.value),
+  )
+
   const favorites = computed(() => creatures.value.filter((creature) => creature.isFavorite))
 
   const favoritesCount = computed(() => favorites.value.length)
@@ -154,6 +165,8 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   return {
     creatures,
     nextId,
+    typeFilter,
+    visibleCreatures,
     favorites,
     favoritesCount,
     totalHp,
