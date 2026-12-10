@@ -81,3 +81,28 @@ body::after {
     text-shadow: 3px 3px 0 #a31d1d;
   }
 }
+
+/* Transition entre les écrans (composant <Transition name="screen"> dans App.vue) :
+   l'écran qui part s'efface en se brouillant, le nouveau apparaît comme un fondu de cinéma. */
+.screen-enter-active,
+.screen-leave-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    filter 0.3s ease;
+}
+
+.screen-enter-from,
+.screen-leave-to {
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(4px);
+}
+
+/* Respecte le réglage système « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  .screen-enter-active,
+  .screen-leave-active {
+    transition: none;
+  }
+}

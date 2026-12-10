@@ -7,7 +7,13 @@ import AppHeader from '@/components/AppHeader.vue'
 
   <!-- Zone où le routeur affiche la vue correspondant à l'adresse -->
   <main class="mx-auto max-w-6xl px-4 py-10">
-    <RouterView />
+    <!-- v-slot récupère le composant de la vue courante pour l'animer.
+         mode="out-in" : l'ancien écran part avant que le nouveau n'arrive. -->
+    <RouterView v-slot="{ Component }">
+      <Transition name="screen" mode="out-in">
+        <component :is="Component" />
+      </Transition>
+    </RouterView>
   </main>
 
   <!-- Pied de page commun -->
