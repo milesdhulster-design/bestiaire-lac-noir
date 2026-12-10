@@ -17,6 +17,13 @@ const router = createRouter({
       name: 'invocation',
       component: () => import('@/views/InvocationView.vue'),
     },
+    {
+      // Route « attrape-tout » : toute adresse qui ne correspond à aucune
+      // route ci-dessus affiche la page introuvable (doit rester en dernier).
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/views/NotFoundView.vue'),
+    },
   ],
 })
 
